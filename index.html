@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-do List + Reminder</title>
+
+  <style>
+  :root {
+    --bg: #f4f4f4;
+    --text: #111;
+    --card: #fff;
+    --muted: #777;
+    --accent: #4f46e5;
+    --danger: #e11d48;
+    --ok: #16a34a;
+    --shadow: 0 6px 20px rgba(0,0,0,.08);
+  }
+  .dark {
+    --bg: #0f172a;
+    --text: #e5e7eb;
+    --card: #111827;
+    --muted: #9ca3af;
+    --accent: #818cf8;
+    --danger: #fb7185;
+    --ok: #34d399;
+    --shadow: 0 6px 20px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Kanit", system-ui, Segoe UI, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0; padding: 24px;
+    transition: background .25s, color .25s;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { text-align: center; margin: 0 0 18px; }
+  .top-bar { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .top-bar input { flex: 1; padding: 10px 12px; border-radius: 12px; border:1px solid transparent; background: var(--card); color: var(--text); box-shadow: var(--shadow); outline:none; }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .top-actions button, #add-btn { padding: 10px 14px; border-radius: 12px; border: none; cursor: pointer; background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+  #theme-btn { width: 44px; }
+  .input-section { display: grid; grid-template-columns: 1fr 210px 160px 100px; gap: 8px; margin: 12px 0 8px; }
+  .input-section input, .input-section select { padding: 10px 12px; border-radius: 12px; border:1px solid transparent; background: var(--card); color: var(--text); box-shadow: var(--shadow); outline:none; }
+  .legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  li.task { background: var(--card); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); display: grid; gap: 8px; }
+  .task-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .task-title { font-weight: 600; cursor: pointer; word-break: break-word; }
+  .task.done .task-title { text-decoration: line-through; color: var(--muted); }
+  .task-meta { font-size: 13px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+  .task-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .task-actions button { padding: 8px 10px; border: none; border-radius: 10px; cursor: pointer; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-ok { background: var(--ok); color: white; }
+  .btn-accent { background: var(--accent); color: white; }
+  .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: rgba(0,0,0,.08); }
+  .dark .badge { background: rgba(255,255,255,.08); }
+  .overdue { color: var(--danger); }
+  .soon { color: var(--accent); }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .input-section { grid-template-columns: 1fr; }
+    .input-section input, .input-section select, #add-btn { width: 100%; font-size:16px; padding:12px; }
+    .top-bar { flex-direction: column; gap: 8px; }
+    .top-bar input { width: 100%; font-size:16px; }
+    .top-actions { justify-content:flex-start; gap:8px; }
+    li.task { padding:12px; }
+    .task-title { font-size:16px; }
+    .task-meta { font-size:12px; flex-direction:column; gap:4px; }
+    .task-actions button { font-size:14px; padding:10px; }
+    #theme-btn { width:40px; height:40px; }
+  }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 To-do List + Reminder</h1>
+    <div class="top-bar">
+      <input type="text" id="search" placeholder="🔍 ค้นหางาน..." />
+      <div class="top-actions">
+        <button id="notify-btn" title="ขอสิทธิแจ้งเตือน">เปิดการแจ้งเตือน</button>
+        <button id="theme-btn" title="สลับโหมด">🌙</button>
+      </div>
+    </div>
+    <div class="input-section">
+      <input type="text" id="task-input" placeholder="เพิ่มงานใหม่..." />
+      <input type="datetime-local" id="task-datetime" />
+      <select id="task-category" title="หมวดหมู่">
+        <option value="ทั่วไป">ทั่วไป</option>
+        <option value="งานบ้าน">งานบ้าน</option>
+        <option value="การเรียน">การเรียน</option>
+        <option value="อื่นๆ">อื่นๆ</option>
+      </select>
+      <button id="add-btn">เพิ่ม</button>
+    </div>
+    <div class="legend">
+      <span>คลิกชื่อเรื่อง = ติ๊กเสร็จ / ยังไม่เสร็จ</span>
+      <span>⏰ = เวลาแจ้งเตือน, 📂 = หมวดหมู่</span>
+    </div>
+    <ul id="task-list"></ul>
+  </div>
+
+  <audio id="alarm-sound" src="alarm.mp3" preload="auto"></audio>
+
+  <script>
+  // ===== JS จาก version ก่อนหน้า รวม Notification + SW + LocalStorage
+const taskInput = document.getElementById("task-input");
+const taskDatetime = document.getElementById("task-datetime");
+const taskCategory = document.getElementById("task-category");
+const addBtn = document.getElementById("add-btn");
+const taskList = document.getElementById("task-list");
+const search = document.getElementById("search");
+const themeBtn = document.getElementById("theme-btn");
+const notifyBtn = document.getElementById("notify-btn");
+const alarmSound = document.getElementById("alarm-sound");
+
+let tasks = JSON.parse(localStorage.getItem("tasks__v2")) || [];
+let theme = localStorage.getItem("theme") || "light";
+if(theme==="dark") document.body.classList.add("dark");
+
+renderTasks();
+registerServiceWorker();
+updateNotifyButton();
+
+notifyBtn.addEventListener("click", requestNotificationPermission);
+addBtn.addEventListener("click", addTask);
+search.addEventListener("input", renderTasks);
+themeBtn.addEventListener("click", toggleTheme);
+const CHECK_MS=15000;
+setInterval(checkReminders,CHECK_MS);
+
+navigator.serviceWorker?.addEventListener("message",e=>{
+  const {type,payload}=e.data||{};
+  if(type==="MARK_DONE"){
+    const idx=tasks.findIndex(t=>t.id===payload?.id);
+    if(idx>-1){tasks[idx].done=true; saveTasks(); renderTasks();}
+  }
+});
+
+function addTask(){
+  const text=taskInput.value.trim();
+  const datetime=taskDatetime.value;
+  const category=taskCategory.value;
+  if(!text){alert("กรุณากรอกชื่องาน"); return;}
+  const task={id:crypto.randomUUID(),text,datetime:datetime||"",category,done:false,notified:false};
+  tasks.push(task); saveTasks(); clearInputs(); renderTasks();
+}
+
+function toggleTask(id){const idx=tasks.findIndex(t=>t.id===id);if(idx>-1){tasks[idx].done=!tasks[idx].done;saveTasks();renderTasks();}}
+function deleteTask(id){if(!confirm("ลบงานนี้หรือไม่?")) return;tasks=tasks.filter(t=>t.id!==id);renderTasks();saveTasks();}
+function setDone(id,val){const idx=tasks.findIndex(t=>t.id===id);if(idx>-1){tasks[idx].done=val;saveTasks();renderTasks();}}
+
+function renderTasks(){
+  const keyword=(search.value||"").toLowerCase();
+  taskList.innerHTML="";
+  const now=new Date();
+  tasks.filter(t=>t.text.toLowerCase().includes(keyword))
+       .sort((a,b)=>{const da=a.done?1:0,db=b.done?1:0;if(da!==db) return da-db; const ta=a.datetime?new Date(a.datetime).getTime():Infinity; const tb=b.datetime?new Date(b.datetime).getTime():Infinity; return ta-tb;})
+       .forEach(task=>{
+    const li=document.createElement("li"); li.className=`task ${task.done?"done":""}`;
+    const metaParts=[];
+    if(task.datetime){
+      const t=new Date(task.datetime), diff=t.getTime()-now.getTime();
+      let cls=""; if(diff<0&&!task.done) cls="overdue"; else if(diff<=3600000&&!task.done) cls="soon";
+      metaParts.push(`<span class="${cls}">⏰ ${formatLocal(t)}</span>`);
+    }else metaParts.push(`<span>⏰ ไม่ระบุ</span>`);
+    metaParts.push(`<span>📂 ${escapeHTML(task.category)}</span>`);
+
+    li.innerHTML=`<div class="task-row">
+      <div class="task-title" data-id="${task.id}" title="คลิกเพื่อสลับสถานะ">${escapeHTML(task.text)}</div>
+      <div class="task-actions">
+        ${!task.done?`<button class="btn-ok" data-act="done" data-id="${task.id}">เสร็จ</button>`:`<button class="btn-accent" data-act="undone" data-id="${task.id}">ยัง</button>`}
+        <button class="btn-danger" data-act="del" data-id="${task.id}">ลบ</button>
+      </div></div>
+      <div class="task-meta">${metaParts.join(" • ")} ${task.notified?`<span class="badge">แจ้งแล้ว</span>`:""} ${task.done?`<span class="badge">เสร็จแล้ว</span>`:""}</div>`;
+
+    li.querySelector(".task-title").addEventListener("click",()=>toggleTask(task.id));
+    li.querySelectorAll(".task-actions button").forEach(btn=>{
+      const id=btn.getAttribute("data-id"), act=btn.getAttribute("data-act");
+      if(act==="del") btn.addEventListener("click",()=>deleteTask(id));
+      if(act==="done") btn.addEventListener("click",()=>setDone(id,true));
+      if(act==="undone") btn.addEventListener("click",()=>setDone(id,false));
+    });
+    taskList.appendChild(li);
+  });
+}
+
+function clearInputs(){taskInput.value=""; taskDatetime.value=""; taskCategory.value="ทั่วไป";}
+function toggleTheme(){document.body.classList.toggle("dark"); theme=document.body.classList.contains("dark")?"dark":"light"; localStorage.setItem("theme",theme);}
+function requestNotificationPermission(){if(!("Notification"in window)){alert("เบราว์เซอร์ไม่รองรับ Notification"); return;} Notification.requestPermission().then(updateNotifyButton);}
+function updateNotifyButton(){if(!("Notification"in window)){notifyBtn.textContent="ไม่รองรับแจ้งเตือน"; notifyBtn.disabled=true; return;} if(Notification.permission==="granted"){notifyBtn.textContent="อนุญาตแล้ว ✅"; notifyBtn.disabled=true;} else if(Notification.permission==="denied"){notifyBtn.textContent="ถูกบล็อก (ตั้งค่าเบราว์เซอร์)"; notifyBtn.disabled=false;} else{notifyBtn.textContent="เปิดการแจ้งเตือน"; notifyBtn.disabled=false;}}
+
+async function registerServiceWorker(){if("serviceWorker"in navigator){try{await navigator.serviceWorker.register("./sw.js",{scope:"./"});}catch(err){console.error("SW register fail:",err);}}}
+
+async function checkReminders(){const now=new Date();for(let i=0;i<tasks.length;i++){const task=tasks[i];if(!task.datetime||task.notified||task.done) continue; const when=new Date(task.datetime); if(isNaN(when.getTime())) continue; if(Math.abs(when.getTime()-now.getTime())<=60000){tasks[i].notified=true; saveTasks(); renderTasks(); try{alarmSound.currentTime=0; await alarmSound.play().catch(()=>{});}catch{} if(Notification.permission==="granted" && navigator.serviceWorker?.ready){const reg=await navigator.serviceWorker.ready; const title="ถึงเวลางาน: "+task.text; const body=task.datetime?formatLocal(new Date(task.datetime)):"ไม่ระบุเวลา"; reg.showNotification(title,{body:`กำหนดเวลา: ${body} • หมวด: ${task.category}`,tag:`task-${task.id}`,renotify:false,requireInteraction:true,data:{id:task.id},actions:[{action:"mark-done",title:"ทำเสร็จแล้ว ✅"},{action:"open",title:"เปิดรายการ"}]}); flashTitle(`🔔 ${title}`,6);}else{alert(`ถึงเวลาทำงาน: ${task.text}`);}}}}
+
+function flashTitle(msg,times=6){const original=document.title; let n=0; const it=setInterval(()=>{document.title=(n%2===0)?msg:original; n++; if(n>=times){clearInterval(it);document.title=original;}},700);}
+function formatLocal(d){return d.toLocaleString(undefined,{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});}
+function escapeHTML(str){return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");}
+  </script>
+</body>
+</html>
